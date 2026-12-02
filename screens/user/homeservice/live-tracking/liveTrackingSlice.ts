@@ -2,6 +2,8 @@ import { createSelector, PayloadAction } from '@reduxjs/toolkit';
 import { createAppSlice } from '../../../../store/createAppSlice';
 import { fetchTrackingData } from '../../../../networks/serviceProviders/trackingNetwork';
 import { trackingDataSerializer } from '../../../../serializers/serviceProviders/trackingSerializer';
+import { toServiceCategory } from '../../../../serializers/serviceProviders/commonSerializer';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 // Types
 export interface Coordinates {
@@ -20,7 +22,7 @@ export interface ProviderTrackingInfo {
   reviews: number;
   experience: string;
   verified: boolean;
-  category: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 }
 
 export interface TrackingStatus {
@@ -98,7 +100,7 @@ const mapApiTrackingToLocal = (apiData: ReturnType<typeof trackingDataSerializer
     reviews: apiData.provider.reviews,
     experience: apiData.provider.experience,
     verified: apiData.provider.verified,
-    category: apiData.provider.category as ProviderTrackingInfo['category'],
+    category: toServiceCategory(apiData.provider.category),
   };
 
   // Null until the first live ping: the marker appears when the provider's
@@ -139,7 +141,7 @@ const liveTrackingSlice = createAppSlice({
     // Async Thunks
     initializeTracking: create.asyncThunk(
       async (
-        params: { bookingId: string; category: 'electricians' | 'plumbers' | 'ac-repairers' },
+        params: { bookingId: string; category?: ServiceCategory },
         { rejectWithValue }
       ) => {
         const response = await fetchTrackingData(params.bookingId);

@@ -44,7 +44,7 @@ import {
   SectionHeader,
   Skeleton,
 } from '../../../../components/ui';
-import { categoryAccent } from '../../../../constants/HomeServiceTheme';
+import { categoryAccent, isServiceCategory } from '../../../../constants/HomeServiceTheme';
 import { GUTTER, PROSE_WIDTH, R, S, SECTION, T, W } from '../../../../constants/theme';
 import { ThemeColors, useTheme } from '../../../../theme';
 import { useRoomSocket } from '../../../../hooks/useRoomSocket';
@@ -61,9 +61,10 @@ import {
   selectServiceProgress,
   setPaymentAmount,
 } from './serviceSlice';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 type RouteParams = {
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
   bookingId?: string;
 };
 
@@ -74,10 +75,10 @@ export default function ServiceStatusScreen() {
   const route = useRoute<RouteProp<{ params: RouteParams }, 'params'>>();
   const dispatch = useDispatch<AppDispatch>();
 
-  const { category = 'ac-repairers', bookingId } = route.params || {};
-  const validCategory = (['electricians', 'plumbers', 'ac-repairers'].includes(category)
-    ? category
-    : 'ac-repairers') as 'electricians' | 'plumbers' | 'ac-repairers';
+  // The trade the caller named; without one the screen uses the neutral
+  // accent rather than pretending it is an AC job.
+  const { category, bookingId } = route.params || {};
+  const validCategory = isServiceCategory(category) ? category : undefined;
   const accent = categoryAccent(validCategory, mode);
 
   // `counterpartPresence` is the server's word on whether the provider has a

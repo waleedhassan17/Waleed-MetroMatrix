@@ -120,7 +120,6 @@ const UNAUTHENTICATED_ENDPOINTS = [
   'auth/google-login',
   'auth/facebook-signup',
   'auth/facebook-login',
-  'provider/approval-status',
 ];
 
 // Admin paths use an explicit prefix list. Substring matching against the list
@@ -130,7 +129,6 @@ const ADMIN_PUBLIC_ENDPOINTS = [
   'admin/auth/login', // and admin/auth/login/totp
   'admin/login',
   'admin/auth/refresh-token',
-  'admin/provider-submissions', // provider-app onboarding (see BE docs/ADMIN_OPEN_ITEMS.md #12)
 ];
 
 export const isPublicEndpoint = (url?: string): boolean => {

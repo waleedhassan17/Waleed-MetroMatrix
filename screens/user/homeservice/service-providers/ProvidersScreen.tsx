@@ -11,10 +11,11 @@
 // Now: one accent (the Book button), a category hairline per card, and the
 // provider's name, rating and price doing the work.
 //
-// Ranking is the SERVER's (distance, rating, available-now and reliability —
-// see the backend's services/discoveryPipeline.js). This screen sends the
-// customer's sort, filters, search and page and renders the answer in the
-// order it arrives; it never re-sorts on the phone.
+// Ranking is the SERVER's: distance, rating and completion record (see the
+// backend's services/discoveryPipeline.js). This screen sends the customer's
+// sort, filters (category, minimum rating, distance, price), search and page
+// and renders the answer in the order it arrives; it never re-sorts on the
+// phone. Whether a provider is online is shown, but it never changes the order.
 // ============================================================================
 
 import { Ionicons } from '@expo/vector-icons';
@@ -72,6 +73,7 @@ import {
   loadMoreProviders,
   ProviderCategory,
   refreshProviders,
+  selectCurrentCategory,
   selectFilteredProviders,
   selectFilters,
   selectIsLoading,
@@ -87,6 +89,7 @@ import {
   setSelectedSort,
   SortOption,
 } from './providersSlice';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 const SORT_OPTIONS: { label: string; value: SortOption; icon: string; needsLocation?: boolean }[] = [
   { label: 'Best match', value: 'best', icon: 'sparkles-outline' },
@@ -116,7 +119,6 @@ function reasonsFor(p: Provider): string[] {
   const out: string[] = [];
   if (typeof p.distanceKm === 'number' && !p.distanceApprox && b.distance >= 0.7) out.push('Close by');
   if (b.rating >= 0.9) out.push('Top rated');
-  if (p.availableNow) out.push('Available now');
   if (b.quality >= 0.85 && p.completedJobs >= 5) out.push('Reliable');
   return out.slice(0, 3);
 }
@@ -226,18 +228,17 @@ const ProviderCard: React.FC<ProviderCardProps> = ({
       </TouchableOpacity>
 
       <View style={styles.availabilityRow}>
-        {/* "Available now" is the server's judgement: online, seen in the last
-            few minutes AND inside today's working hours. A bare online toggle
-            used to keep people "online" long after they had closed the app. */}
+        {/* Online / Offline is information only: it never changes the order,
+            which is the server's distance, rating and completion record. */}
         <View
           style={[
             styles.dot,
-            { backgroundColor: item.availableNow ? colors.success : colors.inkFaint },
+            { backgroundColor: item.isOnline ? colors.success : colors.inkFaint },
           ]}
         />
         <Text style={styles.metaText}>
-          {item.availableNow ? 'Available now' : item.isOnline ? 'Online' : 'Offline'}
-          {item.availableNow && item.responseTime ? ` · Replies in ${item.responseTime}` : ''}
+          {item.isOnline ? 'Online' : 'Offline'}
+          {item.isOnline && item.responseTime ? ` · Replies in ${item.responseTime}` : ''}
           {distance ? ` · ${distance}` : ''}
           {typeof item.etaMinutes === 'number' ? ` · ~${item.etaMinutes} min` : ''}
         </Text>
@@ -295,7 +296,7 @@ const ProviderCard: React.FC<ProviderCardProps> = ({
 // ── Screen ──────────────────────────────────────────────────────────────────
 
 type ProvidersScreenRouteParams = {
-  serviceType?: 'electricians' | 'plumbers' | 'ac-repairers';
+  serviceType?: ServiceCategory;
 };
 
 export default function ProvidersScreen() {
@@ -305,7 +306,10 @@ export default function ProvidersScreen() {
   const route = useRoute<RouteProp<{ params: ProvidersScreenRouteParams }, 'params'>>();
   const dispatch = useDispatch();
 
-  const { serviceType = 'ac-repairers' } = route.params || {};
+  // The category the caller named, else the last one searched. A missing
+  // category used to show as AC repair.
+  const lastCategory = useSelector((state: RootState) => selectCurrentCategory(state)) as ProviderCategory;
+  const serviceType: ProviderCategory = route.params?.serviceType ?? lastCategory;
   const category = categoryAccent(serviceType, mode);
 
   const providers = useSelector((state: RootState) => selectFilteredProviders(state)) as Provider[];
@@ -394,37 +398,6 @@ export default function ProvidersScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchText]);
 
-  // Impressions feed the ranking model: which providers were shown, where,
-  // and how the heuristic scored them. Logged once per provider per result set.
-  const loggedImpressions = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    loggedImpressions.current = new Set();
-  }, [selectedSort, filters, searchQuery, serviceType]);
-  useEffect(() => {
-    providers.forEach((p, position) => {
-      if (loggedImpressions.current.has(p.id)) return;
-      loggedImpressions.current.add(p.id);
-      const b = p.scoreBreakdown;
-      track({
-        module: 'homeservice',
-        type: 'impression',
-        refId: p.id,
-        meta: { position, category: serviceType, score: p.matchingScore, context: selectedSort },
-        features: b
-          ? {
-              distance_term: b.distance,
-              rating_term: b.rating,
-              available_now: b.availability,
-              quality_term: b.quality,
-              ...(typeof p.distanceKm === 'number' ? { distance_km: p.distanceKm } : {}),
-              distance_known: typeof p.distanceKm === 'number' && !p.distanceApprox ? 1 : 0,
-              price: p.price || 0,
-            }
-          : undefined,
-      });
-    });
-  }, [providers, serviceType, selectedSort]);
-
   const handleProviderPress = useCallback(
     (providerId: string) => {
       const position = providers.findIndex((p) => p.id === providerId);
@@ -512,7 +485,6 @@ export default function ProvidersScreen() {
     const next: FilterOptions = {
       ...(draftFilters.minRating ? { minRating: draftFilters.minRating } : {}),
       ...(draftFilters.maxPrice ? { maxPrice: draftFilters.maxPrice } : {}),
-      ...(draftFilters.available ? { available: true } : {}),
       ...(draftFilters.maxDistanceKm && origin ? { maxDistanceKm: draftFilters.maxDistanceKm } : {}),
     };
     dispatch(setFilters(next));
@@ -540,7 +512,7 @@ export default function ProvidersScreen() {
   );
 
   const activeFilterCount =
-    (filters.minRating ? 1 : 0) + (filters.maxPrice ? 1 : 0) + (filters.available ? 1 : 0) + (filters.maxDistanceKm ? 1 : 0);
+    (filters.minRating ? 1 : 0) + (filters.maxPrice ? 1 : 0) + (filters.maxDistanceKm ? 1 : 0);
 
   const coldLoad = isLoading && providers.length === 0;
   const title = category.labelPlural.charAt(0).toUpperCase() + category.labelPlural.slice(1);
@@ -602,17 +574,6 @@ export default function ProvidersScreen() {
           count={favorites.length}
           selected={showFavoritesOnly}
           onPress={() => setShowFavoritesOnly((v) => !v)}
-          style={styles.filterChip}
-        />
-        <Chip
-          label="Available now"
-          icon={filters.available ? 'flash' : 'flash-outline'}
-          selected={!!filters.available}
-          onPress={() => {
-            const next = { ...filters, available: !filters.available || undefined };
-            dispatch(setFilters(next));
-            refetch({ filters: next });
-          }}
           style={styles.filterChip}
         />
       </View>
@@ -684,7 +645,7 @@ export default function ProvidersScreen() {
         showFavoritesOnly
           ? 'Tap the heart on a provider to keep them here for later.'
           : activeFilterCount
-            ? 'Loosen a filter — distance and "available now" narrow the list the most.'
+            ? 'Loosen a filter — distance and rating narrow the list the most.'
             : 'Try a shorter search term, or clear it to see everyone.'
       }
       actionLabel={activeFilterCount ? 'Clear filters' : searchText ? 'Clear search' : undefined}
@@ -815,17 +776,6 @@ export default function ProvidersScreen() {
               style={styles.sheetChip}
             />
           ))}
-        </View>
-
-        <Text style={styles.sheetLabel}>Availability</Text>
-        <View style={styles.chipWrap}>
-          <Chip
-            label="Available now"
-            icon="flash-outline"
-            selected={!!draftFilters.available}
-            onPress={() => setDraftFilters((d) => ({ ...d, available: !d.available || undefined }))}
-            style={styles.sheetChip}
-          />
         </View>
 
         <Text style={styles.sheetLabel}>Distance</Text>

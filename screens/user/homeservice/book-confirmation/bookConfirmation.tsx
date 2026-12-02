@@ -59,9 +59,10 @@ import {
   selectConfirmationProvider,
   setBookingStatus,
 } from './bookConfirmationSlice';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 type RouteParams = {
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
   // The real id from POST /bookings.
   bookingId?: string;
 };
@@ -85,11 +86,13 @@ export default function BookConfirmationScreen() {
   const dispatch = useDispatch<AppDispatch>();
   const reducedMotion = useReducedMotion();
 
-  const { category = 'ac-repairers', bookingId: routeBookingId } = route.params || {};
-  const accent = categoryAccent(category, mode);
+  const { category: routeCategory, bookingId: routeBookingId } = route.params || {};
 
   const bookingConfirmation = useSelector(selectBookingConfirmation);
   const provider = useSelector(selectConfirmationProvider);
+  // The trade the caller named, else the booked provider's own — never a guess.
+  const category = routeCategory ?? provider?.category;
+  const accent = categoryAccent(category, mode);
   const bookingDetails = useSelector(selectConfirmationDetails);
   const cancellationReason = useSelector(selectCancellationReason);
 

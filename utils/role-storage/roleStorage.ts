@@ -7,7 +7,8 @@ const PROVIDER_STORAGE_KEY = '@metromatrix_provider_selection';
 // Types
 export type UserRole = 'provider' | 'user';
 export type ProviderMainType = 'doctor' | 'home_service' | 'vendor' | null;
-export type HomeServiceSubType = 'electrician' | 'plumber' | 'ac_repairer';
+import type { HomeServiceSubType } from '../../models/provider';
+export type { HomeServiceSubType };
 
 interface ProviderSelection {
   providerType: ProviderMainType;

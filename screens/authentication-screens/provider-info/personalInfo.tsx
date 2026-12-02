@@ -101,6 +101,7 @@ const HOME_SERVICE_PROFESSIONS = [
   { id: 'electrician', label: 'Electrician', icon: 'lightning-bolt' as const, color: '#f59e0b' },
   { id: 'plumber', label: 'Plumber', icon: 'pipe-wrench' as const, color: '#3b82f6' },
   { id: 'ac_repairer', label: 'AC Repairer', icon: 'air-conditioner' as const, color: '#06b6d4' },
+  { id: 'cleaner', label: 'Cleaner', icon: 'broom' as const, color: '#65a30d' },
 ];
 
 // Provider configurations
@@ -132,6 +133,13 @@ const PROVIDER_CONFIGS = {
     icon: 'air-conditioner' as const,
     color: '#06b6d4',
     iconBg: '#cffafe',
+  },
+  cleaner: {
+    title: 'Cleaner Registration',
+    subtitle: 'Provide home cleaning services',
+    icon: 'broom' as const,
+    color: '#65a30d',
+    iconBg: '#ecfccb',
   },
   vendor: {
     title: 'Vendor Registration',

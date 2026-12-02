@@ -201,7 +201,8 @@ const handleBackPress = () => {
       const subTypeMap: Record<string, string> = {
         'electrician': 'Electrician',
         'plumber': 'Plumber',
-        'ac_repairer': 'AC Repairer'
+        'ac_repairer': 'AC Repairer',
+        'cleaner': 'Cleaner'
       };
       return subTypeMap[providerSubType] || 'Home Service Provider';
     }

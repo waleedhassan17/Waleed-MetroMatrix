@@ -42,7 +42,8 @@ type RootStackParamList = {
 
 // Provider types
 export type ProviderMainType = 'doctor' | 'home_service' | 'vendor';
-export type HomeServiceSubType = 'electrician' | 'plumber' | 'ac_repairer';
+import type { HomeServiceSubType } from '../../models/provider';
+export type { HomeServiceSubType };
 
 // Provider card configuration
 interface ProviderCardConfig {
@@ -422,11 +423,12 @@ const handleContinue = () => {
     }
   ];
 
-  // Only 3 sub-types now: Electrician, Plumber, AC Repairer
+  // The four trades: Electrician, Plumber, AC Repairer, Cleaner
   const homeServiceSubTypes: SubTypeConfig[] = [
     { id: 'electrician', title: 'Electrician', icon: 'lightning-bolt' },
     { id: 'plumber', title: 'Plumber', icon: 'pipe-wrench' },
     { id: 'ac_repairer', title: 'AC Repairer', icon: 'air-conditioner' },
+    { id: 'cleaner', title: 'Cleaner', icon: 'broom' },
   ];
 
   // Ensure `canContinue` is a boolean. For home_service require a sub-type selection.

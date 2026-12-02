@@ -26,7 +26,6 @@ import { unregisterPushOnLogout } from '../push/pushNotifications';
 import { resetAllState } from '../../store/store';
 import { logout as appContainerLogout } from '../../components/app-container/appContainerSlice';
 import { resetTracking } from '../analytics/track';
-import { resetRankingContext } from '../analytics/rankingContext';
 import { resetSearchOrigin } from '../../networks/serviceProviders/providerNetwork';
 
 /**
@@ -79,7 +78,6 @@ export async function performLogout(dispatch: Dispatch): Promise<void> {
 
   // Interaction events queued under this account must not leave under the next one's token.
   resetTracking();
-  resetRankingContext();
   // Nor may the next account be matched from this one's home or position.
   resetSearchOrigin();
 

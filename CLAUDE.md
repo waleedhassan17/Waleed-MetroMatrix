@@ -10,7 +10,6 @@ npm run start:go     # expo start --go --port 8082 (Expo Go — no native module
 npm run start:offline
 npm run android       # expo run:android
 npm run ios           # expo run:ios
-npm run web           # expo start --web
 
 npm test              # jest (jest-expo preset)
 npx jest theme/__tests__/contrast.test.ts        # run a single test file
@@ -23,16 +22,7 @@ npx tsc --noEmit      # type check (strict: true in tsconfig.json; no dedicated 
 
 There is no ESLint config and no lint script — `tsc --noEmit` and `design-gates.sh` are the closest things to lint gates. There is no `babel.config.js`/`metro.config.js`; Expo SDK 54 supplies these by convention.
 
-### Running on web
-
-`npm run web` serves the same app in a browser against the same backends. Expo takes the first free port (8081 is taken on some dev machines, e.g. by a local phpMyAdmin), and the production API accepts any `http://localhost:<port>` or `http://127.0.0.1:<port>` origin; a LAN address or hosted web build must be listed in the backend's `CORS_ORIGINS`. Web-only stand-ins, so native APIs don't silently do nothing in a browser:
-
-- `Alert.alert` — a no-op in react-native-web; `utils/webAlert.ts` routes it to `components/ui/WebAlertHost.tsx`.
-- File uploads — append files with `services/uploads/appendFile.ts`, never a raw `{ uri, name, type }` (a browser sends that as the text "[object Object]").
-- Date/time pickers — import from `components/ui/PlatformDateTimePicker`, not the community package (which renders nothing on web).
-- Google and Facebook sign-in go through Firebase popups (`signInWithGoogleWeb` / `signInWithFacebookWeb`). For Facebook, the Firebase provider has to use the backend's Facebook app, and Firebase's `/__/auth/handler` URL must be one of that app's redirect URIs. Push notifications and calling (WebRTC) are native-only.
-
-Browser tabs share one `localStorage` but each refreshes its session on its own; the backend keeps a refresh session per client with a short reuse grace window, so two tabs (or the phone and a browser on one account) no longer sign each other out.
+The app targets **Android and iOS only**; there is no web build. Append upload files with `services/uploads/appendFile.ts`, and import date/time pickers from `components/ui/PlatformDateTimePicker`.
 
 ## Architecture
 

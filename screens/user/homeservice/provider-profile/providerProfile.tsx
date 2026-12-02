@@ -71,6 +71,7 @@ import {
   Service,
   setSelectedTab,
 } from './providerProfileSlice';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 type TabId = 'overview' | 'reviews' | 'gallery' | 'availability';
 
@@ -83,7 +84,7 @@ const TABS: { id: TabId; label: string }[] = [
 
 type RouteParams = {
   id: string;
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 };
 
 export default function ProviderProfileScreen() {

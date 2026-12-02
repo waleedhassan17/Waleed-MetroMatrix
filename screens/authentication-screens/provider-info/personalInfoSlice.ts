@@ -11,7 +11,8 @@ import { saveData, KeyForStorage } from '../../../utils/storage_utils/storageUti
 
 // Types
 export type ProviderType = 'doctor' | 'home_service' | 'vendor';
-export type HomeServiceSubType = 'electrician' | 'plumber' | 'ac_repairer';
+import type { HomeServiceSubType } from '../../../models/provider';
+export type { HomeServiceSubType };
 
 // Re-export PersonalInfoData from provider_utils
 export type { PersonalInfoData } from '../../../utils/provider-utils/providerUtils';

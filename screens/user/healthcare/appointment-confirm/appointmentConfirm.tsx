@@ -29,6 +29,8 @@ import {
   addToCalendar,
   shareAppointmentDetails,
   selectConfirmationDetails,
+  selectAppointmentStatus,
+  confirmationStatusCopy,
   selectShareMessage,
   selectNextSteps,
   selectAddedToCalendar,
@@ -110,6 +112,8 @@ const AppointmentConfirmScreen: React.FC = () => {
 
   const booking = useAppSelector((state) => state.healthcareBooking);
   const confirmationDetails = useAppSelector(selectConfirmationDetails);
+  // Confirmed or pending is the server's answer (the doctor's auto-confirm setting).
+  const statusCopy = confirmationStatusCopy(useAppSelector(selectAppointmentStatus));
   const shareMessage = useAppSelector(selectShareMessage);
   const nextSteps = useAppSelector(selectNextSteps);
   const addedToCalendar = useAppSelector(selectAddedToCalendar);
@@ -358,11 +362,8 @@ const AppointmentConfirmScreen: React.FC = () => {
               transform: [{ translateY: slideAnim }],
             }}
           >
-            <Text style={styles.successTitle}>Booking Confirmed!</Text>
-            <Text style={styles.successSubtitle}>
-              Your appointment has been successfully submitted.{'\n'}
-              We'll notify you once the doctor confirms.
-            </Text>
+            <Text style={styles.successTitle}>{statusCopy.title}</Text>
+            <Text style={styles.successSubtitle}>{statusCopy.subtitle}</Text>
           </Animated.View>
         </View>
 
@@ -456,14 +457,28 @@ const AppointmentConfirmScreen: React.FC = () => {
 
           {/* Status */}
           <View style={styles.detailRow}>
-            <View style={[styles.detailIconBg, { backgroundColor: sh.ground('#FEF3C7', '#F59E0B') }]}>
-              <Ionicons name="time-outline" size={16} color={THEME.warning} />
+            <View
+              style={[
+                styles.detailIconBg,
+                { backgroundColor: statusCopy.confirmed ? sh.ground('#D1FAE5', '#10B981') : sh.ground('#FEF3C7', '#F59E0B') },
+              ]}
+            >
+              <Ionicons
+                name={statusCopy.confirmed ? 'checkmark-circle-outline' : 'time-outline'}
+                size={16}
+                color={statusCopy.confirmed ? THEME.success : THEME.warning}
+              />
             </View>
             <View style={styles.detailContent}>
               <Text style={styles.detailLabel}>Status</Text>
-              <View style={styles.statusBadge}>
-                <View style={styles.statusDot} />
-                <Text style={styles.statusText}>Pending Confirmation</Text>
+              <View
+                style={[styles.statusBadge, statusCopy.confirmed && { backgroundColor: sh.ground('#D1FAE5', '#10B981') }]}
+                testID="appointment-status"
+              >
+                <View style={[styles.statusDot, statusCopy.confirmed && { backgroundColor: THEME.success }]} />
+                <Text style={[styles.statusText, statusCopy.confirmed && { color: sh.hue('#047857') }]}>
+                  {statusCopy.badge}
+                </Text>
               </View>
             </View>
           </View>

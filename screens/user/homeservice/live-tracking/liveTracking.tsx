@@ -54,6 +54,7 @@ import {
   updateStatusToArrived,
   updateStatusToNearby,
 } from './liveTrackingSlice';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 // MapLibre expresses camera tightness as a zoom level, not a lat/long delta.
 // 13 frames roughly the same span the old 0.015 deltas did.
@@ -62,7 +63,7 @@ const PROXIMITY_RADIUS = 100; // metres
 
 type RouteParams = {
   bookingId: string;
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 };
 
 export default function LiveTrackingScreen() {
@@ -73,10 +74,11 @@ export default function LiveTrackingScreen() {
   const dispatch = useDispatch<AppDispatch>();
   const bottomPad = useBottomBarPadding(GUTTER);
 
-  const { bookingId, category = 'ac-repairers' } = route.params || {};
-  const accent = categoryAccent(category, mode);
-
+  const { bookingId, category: routeCategory } = route.params || {};
   const provider = useSelector((state: RootState) => state.liveTracking?.provider);
+  // The trade the caller named, else the booking's provider's — never a guess.
+  const category = routeCategory ?? provider?.category;
+  const accent = categoryAccent(category, mode);
   const providerLocation = useSelector((state: RootState) => state.liveTracking?.providerLocation);
   const userLocation = useSelector((state: RootState) => state.liveTracking?.userLocation);
   const routeInfo = useSelector((state: RootState) => state.liveTracking?.route);
@@ -88,7 +90,7 @@ export default function LiveTrackingScreen() {
   // Live provider_location_update events replace polling; the marker position
   // flows through the existing Redux state so the map animates between updates
   // instead of snapping.
-  const { providerLocation: liveLocation, bookingStatus: liveStatus, nearby, identityVerified } = useRoomSocket(
+  const { providerLocation: liveLocation, bookingStatus: liveStatus, nearby } = useRoomSocket(
     bookingId,
     'homeservice'
   );
@@ -201,10 +203,6 @@ export default function LiveTrackingScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      const validCategory = ['electricians', 'plumbers', 'ac-repairers'].includes(category)
-        ? category
-        : 'ac-repairers';
-
       // No id, no fetch. This used to pass the literal string 'default', which
       // the API answered with 404 — a missing id is a caller bug, not something
       // to paper over.
@@ -216,15 +214,12 @@ export default function LiveTrackingScreen() {
       }
 
       dispatch(
-        initializeTracking({
-          bookingId,
-          category: validCategory as 'electricians' | 'plumbers' | 'ac-repairers',
-        })
+        initializeTracking({ bookingId, category: routeCategory })
       );
       initializeLocationTracking();
 
       return cleanup;
-    }, [bookingId, category, dispatch, initializeLocationTracking, cleanup])
+    }, [bookingId, routeCategory, dispatch, initializeLocationTracking, cleanup])
   );
 
   const calculateDistance = (point1: Coordinates, point2: Coordinates): number => {
@@ -479,22 +474,6 @@ export default function LiveTrackingScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Doorstep identity check: the provider reads out a 6-digit code. */}
-        {identityVerified ? (
-          <View style={styles.verifiedRow} accessibilityRole="text">
-            <Ionicons name="shield-checkmark" size={16} color={colors.success} />
-            <Text style={styles.verifiedText}>ID checked — this is your provider</Text>
-          </View>
-        ) : (
-          <Button
-            label="Verify your provider"
-            variant="secondary"
-            icon="shield-checkmark-outline"
-            onPress={() => navigation.navigate('VerifyProvider', { bookingId, providerName: provider?.name })}
-            style={styles.verify}
-          />
-        )}
-
         {isProviderNearby && (
           <Button
             label="They've arrived"
@@ -633,19 +612,6 @@ const makeStyles = (c: ThemeColors) => StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  verify: {
-    marginTop: S.md,
-  },
-  verifiedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: S.xs + 2,
-    marginTop: S.md,
-  },
-  verifiedText: {
-    ...T.label,
-    color: c.success,
   },
   providerName: {
     ...T.subhead,

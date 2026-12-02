@@ -2,6 +2,18 @@ import { API } from "../network/network";
 import { retriveData, saveData, KeyForStorage } from "../../utils/storage_utils/storageUtils";
 import type { PersonalInfoData } from "../../models/provider";
 import { appendFile } from "../../services/uploads/appendFile";
+import { isValidToken, tokenForRequest } from "../network/tokenSelection";
+
+/**
+ * Onboarding calls need the provider's own token, the one email verification
+ * issues (backend: protect + providerOnly). Without one there is nothing to
+ * send, so say so instead of sending an anonymous request.
+ */
+export const SIGN_IN_TO_CONTINUE = "Please sign in again to continue with your application.";
+const requireProviderToken = async (): Promise<void> => {
+  const { token } = await tokenForRequest("provider");
+  if (!isValidToken(token)) throw new Error(SIGN_IN_TO_CONTINUE);
+};
 
 /**
  * Document file structure for upload
@@ -14,18 +26,18 @@ interface DocumentForUpload {
 }
 
 /**
- * ✅ MAIN FUNCTION: Submit Provider Profile with Documents for Admin Review
+ * Submit Provider Profile with Documents for Admin Review
  * POST /api/admin/provider-submissions
  * Content-Type: multipart/form-data
- * 
- * ✅ NO AUTHENTICATION REQUIRED
- * This endpoint allows providers to submit their profile after email verification
- * WITHOUT needing to login first (since they can't login until admin approval)
- * 
+ *
+ * Sent with the provider's own token — the limited one email verification
+ * issues, before an admin has approved them. The server takes the provider
+ * from that token; the email in the form is not trusted.
+ *
  * Flow:
  * 1. Provider signs up → emailVerified='pending', adminVerified='pending'
- * 2. Email verification → emailVerified='active'
- * 3. Submit profile HERE → status='pending_review' (NO AUTH NEEDED)
+ * 2. Email verification → emailVerified='active', limited token saved
+ * 3. Submit profile HERE (with that token) → status='pending_review'
  * 4. Admin approves → adminVerified='active'
  * 5. Provider can now login
  */
@@ -34,7 +46,8 @@ export const submitProviderProfileWithDocuments = async (
   documents: DocumentForUpload[]
 ) => {
   try {
-    console.log('🔍 === SUBMIT TO ADMIN FOR REVIEW (NO AUTH) ===');
+    await requireProviderToken();
+    console.log('🔍 === SUBMIT TO ADMIN FOR REVIEW ===');
     console.log('📤 Submitting provider profile to admin for review');
     console.log('📄 Documents to upload:', documents.length);
     console.log('📋 Personal info:', {
@@ -71,14 +84,13 @@ export const submitProviderProfileWithDocuments = async (
 
     console.log('📤 Making API request to: admin/provider-submissions');
     console.log('📤 Content-Type: multipart/form-data');
-    console.log('📤 NO Authorization header (unauthenticated endpoint)');
     
-    // ✅ Submit to ADMIN endpoint (NO authentication required)
+    // The provider's token is attached by the request interceptor
+    // (networks/network/authRecovery.ts maps this path to the provider audience).
     const response = await API.POST({
       URL: "admin/provider-submissions",
       headers: {
         'Content-Type': 'multipart/form-data',
-        // ✅ NO Authorization header - this is an unauthenticated endpoint
       },
       data: formData,
     });
@@ -109,22 +121,20 @@ export const submitProviderProfileWithDocuments = async (
 };
 
 /**
- * Check Provider Approval Status (Unauthenticated)
- * GET /api/provider/approval-status?email=xxx
- * 
- * ✅ NO AUTHENTICATION REQUIRED
- * Returns current approval status for a provider by email
+ * The signed-in provider's own approval status
+ * GET /api/provider/approval-status
+ *
+ * Sent with the provider's own token; the server answers for that provider
+ * only. It used to answer for any email, rejection reason included.
+ * `_email` is kept for older callers and is not sent.
  */
-export const checkProviderApprovalStatus = async (email: string) => {
+export const checkProviderApprovalStatus = async (_email?: string) => {
   try {
-    console.log('🔍 Checking provider approval status for:', email);
-    
+    await requireProviderToken();
+    console.log('🔍 Checking provider approval status');
+
     const response = await API.GET({
       URL: `provider/approval-status`,
-      params: {
-        email: email.trim().toLowerCase()
-      },
-      // ✅ NO Authorization header - this is an unauthenticated endpoint
     });
     
     console.log('✅ Approval status response:', response.data);

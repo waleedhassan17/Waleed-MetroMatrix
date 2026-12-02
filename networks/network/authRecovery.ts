@@ -25,6 +25,9 @@ import type { SessionAudience } from './authEvents';
  */
 export const audienceForUrl = (url?: string): Audience | null => {
   const path = (url || '').replace(/^[a-z]+:\/\/[^/]+/i, '').replace(/^\/+/, '').replace(/^api\//, '');
+  // Provider onboarding lives under /admin for history, but it takes the
+  // provider's OWN token (backend: protect + providerOnly), never an admin's.
+  if (/^admin\/provider-submissions(\/|$|\?)/.test(path)) return 'provider';
   if (/^(v1\/|shopping\/)?admin(\/|$|\?)/.test(path)) return 'admin';
   if (path.startsWith('providers/') || path.startsWith('provider/')) return 'provider';
   if (path.startsWith('users/') || path === 'users') return 'user';

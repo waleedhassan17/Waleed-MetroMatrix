@@ -7,6 +7,7 @@ import {
 import { processPayment } from '../../../../networks/serviceProviders/paymentNetwork';
 import { serviceStatusSerializer } from '../../../../serializers/serviceProviders/serviceStatusSerializer';
 import { formatInstant } from '../../../../utils/date/localDate';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 // Types
 export interface ServiceProviderInfo {
@@ -20,7 +21,7 @@ export interface ServiceProviderInfo {
   reviews: number;
   experience: string;
   verified: boolean;
-  category: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
   startTime: string;
 }
 
@@ -173,7 +174,7 @@ const serviceStatusSlice = createAppSlice({
     // Async Thunks
     fetchServiceStatus: create.asyncThunk(
       async (
-        params: { bookingId: string; category: 'electricians' | 'plumbers' | 'ac-repairers' },
+        params: { bookingId: string; category?: ServiceCategory },
         { rejectWithValue }
       ) => {
         const response = await fetchServiceStatusApi(params.bookingId);

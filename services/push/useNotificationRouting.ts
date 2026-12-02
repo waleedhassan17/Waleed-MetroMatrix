@@ -150,10 +150,6 @@ export function useNotificationRouting() {
   const handledColdStart = useRef(false);
 
   useEffect(() => {
-    // No push on web (services/push/pushNotifications.ts), so no taps to
-    // route — and expo-notifications throws for the cold-start lookup there.
-    if (Platform.OS === 'web') return undefined;
-
     // Warm path: user tapped while the app was running or backgrounded.
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const route = routeFromNotification(response.notification.request.content.data);

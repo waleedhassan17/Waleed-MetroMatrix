@@ -246,16 +246,6 @@ export default function BookingDetailScreen() {
                 onPress={() => navigation.navigate('serviceStatus', { bookingId })}
                 style={styles.secondaryAction}
               />
-              {/* Doorstep identity check, once the provider is on the way. */}
-              {(status === 'EN_ROUTE' || status === 'ARRIVED') && (
-                <Button
-                  label={data?.identity?.verifiedAt ? 'ID checked ✓' : 'Verify your provider'}
-                  variant="secondary"
-                  icon="shield-checkmark-outline"
-                  onPress={() => navigation.navigate('VerifyProvider', { bookingId, providerName: data?.provider?.name })}
-                  style={styles.secondaryAction}
-                />
-              )}
             </View>
           )}
 

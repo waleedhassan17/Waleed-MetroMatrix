@@ -14,6 +14,7 @@ import type {
   BookingProvider,
   BookingDetails as ApiBookingDetails,
 } from '../../../../models/serviceProviders/booking';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 // Types
 export interface SavedAddress {
@@ -51,7 +52,7 @@ export interface ProviderInfo {
   isOnline: boolean;
   responseTime: string;
   basePrice: number;
-  category: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 }
 
 export interface BookingDetails {
@@ -181,7 +182,7 @@ const bookingSlice = createAppSlice({
       async (
         params: {
           providerId: string;
-          category: 'electricians' | 'plumbers' | 'ac-repairers';
+          category?: ServiceCategory;
           // 'YYYY-MM-DD'. Passed once a date is picked so the server can mark
           // this provider's already-booked slots on that date unavailable.
           date?: string;

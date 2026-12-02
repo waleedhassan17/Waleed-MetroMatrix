@@ -26,7 +26,7 @@ function coordinatesSerializer(c: any): Coordinates | null {
 function scoreBreakdownSerializer(b: any): ScoreBreakdown | null {
   if (!b || typeof b !== 'object') return null;
   const n = (v: any) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-  return { distance: n(b.distance), rating: n(b.rating), availability: n(b.availability), quality: n(b.quality) };
+  return { distance: n(b.distance), rating: n(b.rating), quality: n(b.quality) };
 }
 
 export function providerSerializer(data: any): Provider {
@@ -60,10 +60,8 @@ export function providerSerializer(data: any): Provider {
     distanceKm: typeof data?.distanceKm === 'number' ? data.distanceKm : null,
     distanceApprox: !!data?.distanceApprox,
     etaMinutes: typeof data?.etaMinutes === 'number' ? data.etaMinutes : null,
-    availableNow: !!data?.availableNow,
     matchingScore: typeof data?.matchingScore === 'number' ? data.matchingScore : undefined,
     scoreBreakdown: scoreBreakdownSerializer(data?.scoreBreakdown),
-    rankingSource: typeof data?.rankingSource === 'string' ? data.rankingSource : undefined,
     coordinates: coordinatesSerializer(data?.coordinates),
     createdAt: data?.createdAt || new Date().toISOString(),
     updatedAt: data?.updatedAt || new Date().toISOString(),

@@ -78,10 +78,11 @@ export default function ReviewRatingScreen() {
   const bottomPad = useBottomBarPadding(GUTTER);
   const reducedMotion = useReducedMotion();
 
-  const { bookingId = 'default', category = 'ac-repairers' } = route.params || {};
-  const accent = categoryAccent(category, mode);
-
+  const { bookingId = 'default', category: routeCategory } = route.params || {};
   const provider = useSelector((state: RootState) => state.reviewRating?.provider);
+  // The trade the caller named, else the booking's provider's — never a guess.
+  const category = routeCategory ?? provider?.category;
+  const accent = categoryAccent(category, mode);
   const serviceDetails = useSelector((state: RootState) => state.reviewRating?.serviceDetails);
   const review = useSelector((state: RootState) => state.reviewRating?.review);
   const isLoading = useSelector((state: RootState) => state.reviewRating?.isLoading);
@@ -120,7 +121,7 @@ export default function ReviewRatingScreen() {
       // survives, so without this a half-filled rating from the last booking
       // showed up pre-populated on the next one.
       dispatch(resetReviewState());
-      dispatch(initializeReview({ bookingId, category }));
+      dispatch(initializeReview({ bookingId, category: routeCategory }));
 
       return () => {
         // Any pending post-submit navigation belongs to the screen being left,
@@ -130,7 +131,7 @@ export default function ReviewRatingScreen() {
           thankYouTimer.current = null;
         }
       };
-    }, [bookingId, category, dispatch])
+    }, [bookingId, routeCategory, dispatch])
   );
 
   // Leave the confirmation on screen briefly, then return to the home-service
@@ -198,7 +199,7 @@ export default function ReviewRatingScreen() {
         <ErrorState
           title="We couldn't load this review"
           message={error}
-          onRetry={() => dispatch(initializeReview({ bookingId, category }))}
+          onRetry={() => dispatch(initializeReview({ bookingId, category: routeCategory }))}
         />
       </Screen>
     );

@@ -377,6 +377,42 @@ export const selectClinic = (state: RootState) =>
 export const selectIsConfirmed = (state: RootState) =>
   state.appointmentConfirm.confirmed;
 
+// The appointment's status as the SERVER returned it ('pending' | 'confirmed' | …),
+// or null until the appointment has loaded.
+export const selectAppointmentStatus = (state: RootState): string | null =>
+  state.appointmentConfirm.appointment?.status ?? null;
+
+export interface ConfirmationStatusCopy {
+  confirmed: boolean;
+  title: string;
+  subtitle: string;
+  badge: string;
+}
+
+/**
+ * What the confirmation screen says, from the status the server returned.
+ *
+ * A doctor who approves bookings automatically answers `confirmed` straight
+ * away; otherwise the booking is `pending` until the doctor approves it. The
+ * screen used to say "Pending Confirmation" for every booking. Anything not
+ * yet known (still loading) reads as pending: the screen never claims a
+ * confirmation the server has not made.
+ */
+export const confirmationStatusCopy = (status?: string | null): ConfirmationStatusCopy =>
+  status === 'confirmed'
+    ? {
+        confirmed: true,
+        title: 'Booking Confirmed!',
+        subtitle: "Your appointment is confirmed.\nWe'll remind you before it starts.",
+        badge: 'Confirmed',
+      }
+    : {
+        confirmed: false,
+        title: 'Booking Requested!',
+        subtitle: "Your appointment request has been sent.\nWe'll notify you once the doctor confirms.",
+        badge: 'Pending Confirmation',
+      };
+
 // Get loading states
 export const selectIsLoading = (state: RootState) =>
   state.appointmentConfirm.loading;
