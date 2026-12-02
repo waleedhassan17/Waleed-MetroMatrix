@@ -119,7 +119,7 @@ export default function ProviderDiscoveryMap({
               <Text style={[styles.pinText, { color: p.id === selectedId ? colors.inkInverse : tint }]}>
                 {(p.name || '?').trim().charAt(0).toUpperCase()}
               </Text>
-              {p.availableNow && <View style={[styles.liveDot, { backgroundColor: colors.success }]} />}
+              {p.isOnline && <View style={[styles.liveDot, { backgroundColor: colors.success }]} />}
             </TouchableOpacity>
           </Marker>
         ))}
@@ -146,7 +146,7 @@ export default function ProviderDiscoveryMap({
                 {[
                   formatRating(selected.rating) ? `★ ${formatRating(selected.rating)}` : 'New provider',
                   typeof selected.distanceKm === 'number' ? `${selected.distanceKm} km` : null,
-                  selected.availableNow ? 'Available now' : null,
+                  selected.isOnline ? 'Online' : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}

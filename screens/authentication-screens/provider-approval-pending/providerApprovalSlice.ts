@@ -57,8 +57,8 @@ export const providerApprovalSlice = createAppSlice({
       state.lastChecked = action.payload;
     }),
 
-    // ✅ NEW: Check provider submission status with admin
-    // No authentication required - just check by email
+    // The provider's own status, asked with their token (the server ignores
+    // the email); without a token the call says to sign in again.
     checkProviderApprovalAsync: create.asyncThunk(
       async (
         { email }: { email: string },
@@ -67,7 +67,7 @@ export const providerApprovalSlice = createAppSlice({
         try {
           console.log("📤 Checking provider submission status for:", email);
 
-          // Call GET /api/admin/provider-submissions/check-status?email=xxx
+          // GET /api/provider/approval-status (provider token)
           const result = await checkProviderApprovalStatus(email);
 
           console.log("✅ Submission status received:", result);

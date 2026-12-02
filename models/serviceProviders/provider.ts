@@ -1,3 +1,4 @@
+import type { ServiceCategory } from '../../constants/HomeServiceTheme';
 // ============================================
 // PROVIDER MODELS
 // ============================================
@@ -7,10 +8,10 @@ export interface Coordinates {
   longitude: number;
 }
 
+/** The server's three ranking terms, each in [0, 1]: distance, rating, completion record. */
 export interface ScoreBreakdown {
   distance: number;
   rating: number;
-  availability: number;
   quality: number;
 }
 
@@ -34,7 +35,7 @@ export interface Provider {
   city: string;
   /** Undefined when the server could not resolve the provider's trade.
    *  Never guess a value here — see toServiceCategory(). */
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
   skills: string[];
   certifications: string[];
   languages: string[];
@@ -46,14 +47,10 @@ export interface Provider {
   distanceApprox?: boolean;
   /** Straight-line travel estimate in minutes; null when distance is unknown or approximate. */
   etaMinutes?: number | null;
-  /** Online, seen in the last few minutes and inside today's working hours. */
-  availableNow?: boolean;
   /** 0–1 "best match" score from search; absent outside search results. */
   matchingScore?: number;
   /** Each ranking term in [0, 1] — what the "why this provider" chips read. */
   scoreBreakdown?: ScoreBreakdown | null;
-  /** 'heuristic' or 'model:<version>' — which ranker ordered this result. */
-  rankingSource?: string;
   /** The provider's service area (coarse, ~500 m), or null when they have not set one. */
   coordinates: Coordinates | null;
   createdAt: string;

@@ -243,13 +243,6 @@ export const AppContainer: React.FC<AppContainerProps> = ({ onLayout }) => {
             token: (token: string) => token,
           },
         },
-        // ✅ OAuth callback routes for Google/Facebook sign-in
-        SignIn: {
-          path: 'auth/google',
-        },
-        ProviderSignIn: {
-          path: 'auth/provider/google',
-        },
         UserHome: {
           path: 'home',
         },

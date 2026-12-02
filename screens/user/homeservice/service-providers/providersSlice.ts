@@ -9,6 +9,7 @@ import {
   ProviderSort,
   SearchOrigin,
 } from '../../../../networks/serviceProviders/providerNetwork';
+import { SERVICE_CATEGORIES, type ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 // ============================================================================
 // Provider discovery state.
@@ -18,20 +19,20 @@ import {
 // keeps exactly what the server returned, in its order, page after page.
 //
 // It used to re-sort every response on the phone by star rating, which threw
-// the distance/availability ranking away; send only `category`, so sort and
-// filters never reached the server; and fetch one page, so a customer only
-// ever saw the first fifteen providers.
+// the server's ranking away; send only `category`, so sort and filters never
+// reached the server; and fetch one page, so a customer only ever saw the
+// first fifteen providers.
+//
+// One list per trade, keyed by ServiceCategory: a new trade needs no new state.
 // ============================================================================
 
 export type SortOption = ProviderSort;
-export type ProviderCategory = 'electricians' | 'plumbers' | 'ac-repairers';
+export type ProviderCategory = ServiceCategory;
 export type FilterOptions = ProviderSearchFilters;
 
 export interface ProvidersState {
   // Provider lists by category (server order, accumulated across pages)
-  electricians: Provider[];
-  plumbers: Provider[];
-  acRepairers: Provider[];
+  byCategory: Record<ProviderCategory, Provider[]>;
 
   // The current category's list — what the screen renders.
   filteredProviders: Provider[];
@@ -57,10 +58,11 @@ export interface ProvidersState {
   selectedProvider: Provider | null;
 }
 
+const emptyLists = (): Record<ProviderCategory, Provider[]> =>
+  Object.fromEntries(SERVICE_CATEGORIES.map((c) => [c, [] as Provider[]])) as Record<ProviderCategory, Provider[]>;
+
 const initialState: ProvidersState = {
-  electricians: [],
-  plumbers: [],
-  acRepairers: [],
+  byCategory: emptyLists(),
   filteredProviders: [],
   currentCategory: 'electricians',
   searchQuery: '',
@@ -85,31 +87,10 @@ const initialState: ProvidersState = {
 
 const PAGE_SIZE = 15;
 
-const sourceFor = (state: ProvidersState): Provider[] => {
-  switch (state.currentCategory) {
-    case 'electricians':
-      return state.electricians;
-    case 'plumbers':
-      return state.plumbers;
-    case 'ac-repairers':
-      return state.acRepairers;
-    default:
-      return [];
-  }
-};
+const sourceFor = (state: ProvidersState): Provider[] => state.byCategory[state.currentCategory] ?? [];
 
 const setCategoryList = (state: ProvidersState, category: ProviderCategory, list: Provider[]) => {
-  switch (category) {
-    case 'electricians':
-      state.electricians = list;
-      break;
-    case 'plumbers':
-      state.plumbers = list;
-      break;
-    case 'ac-repairers':
-      state.acRepairers = list;
-      break;
-  }
+  state.byCategory[category] = list;
 };
 
 /** The visible list IS the category list — server order, never re-sorted here. */
@@ -309,9 +290,7 @@ const providersSlice = createAppSlice({
     }),
   }),
   selectors: {
-    selectElectricians: (state) => state.electricians,
-    selectPlumbers: (state) => state.plumbers,
-    selectACRepairers: (state) => state.acRepairers,
+    selectProvidersFor: (state, category: ProviderCategory) => state.byCategory[category] ?? [],
     selectFilteredProviders: (state) => state.filteredProviders,
     selectCurrentCategory: (state) => state.currentCategory,
     selectSearchQuery: (state) => state.searchQuery,
@@ -343,9 +322,7 @@ export const {
 } = providersSlice.actions;
 
 export const {
-  selectElectricians,
-  selectPlumbers,
-  selectACRepairers,
+  selectProvidersFor,
   selectFilteredProviders,
   selectCurrentCategory,
   selectSearchQuery,
@@ -363,17 +340,7 @@ export const {
 
 // Get provider by ID from local state
 export const selectProviderById = (id: string, category: ProviderCategory) =>
-  (state: { serviceProviders: ProvidersState }) => {
-    switch (category) {
-      case 'electricians':
-        return state.serviceProviders.electricians.find((p) => p.id === id);
-      case 'plumbers':
-        return state.serviceProviders.plumbers.find((p) => p.id === id);
-      case 'ac-repairers':
-        return state.serviceProviders.acRepairers.find((p) => p.id === id);
-      default:
-        return undefined;
-    }
-  };
+  (state: { serviceProviders: ProvidersState }) =>
+    (state.serviceProviders.byCategory[category] ?? []).find((p) => p.id === id);
 
 export default providersSlice.reducer;

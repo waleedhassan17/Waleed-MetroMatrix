@@ -1,3 +1,6 @@
+/** THE list of home-service subtypes (backend Provider.providerSubType). */
+export type HomeServiceSubType = 'electrician' | 'plumber' | 'ac_repairer' | 'cleaner';
+
 // Provider model interface
 export interface ProviderInfo {
   id: string;
@@ -7,7 +10,7 @@ export interface ProviderInfo {
   
   // Provider type information
   providerType: 'doctor' | 'home_service' | 'vendor';
-  providerSubType?: 'electrician' | 'plumber' | 'ac_repairer';
+  providerSubType?: HomeServiceSubType;
   
   // Professional information
   specialty?: string; // For doctors
@@ -122,7 +125,7 @@ export interface ProviderSocialLoginData {
 export interface PersonalInfoData {
   // Provider Type
   providerType: 'doctor' | 'home_service' | 'vendor';
-  providerSubType?: 'electrician' | 'plumber' | 'ac_repairer';
+  providerSubType?: HomeServiceSubType;
   
   // Basic Info
   fullName?: string;
@@ -171,10 +174,11 @@ export const PROVIDER_TYPES = {
 };
 
 // Home service sub-types
-export const HOME_SERVICE_TYPES = {
+export const HOME_SERVICE_TYPES: Record<HomeServiceSubType, { label: string; icon: string; color: string }> = {
   electrician: { label: 'Electrician', icon: 'flash', color: '#f59e0b' },
   plumber: { label: 'Plumber', icon: 'water', color: '#3b82f6' },
   ac_repairer: { label: 'AC Repairer', icon: 'snow', color: '#06b6d4' },
+  cleaner: { label: 'Cleaner', icon: 'sparkles', color: '#84cc16' },
 };
 
 // Doctor specialties

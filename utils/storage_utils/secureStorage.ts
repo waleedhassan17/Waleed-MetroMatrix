@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
-import { Platform } from 'react-native';
 
 /**
  * Keychain/Keystore-backed storage for auth tokens.
@@ -13,11 +12,10 @@ import { Platform } from 'react-native';
  *
  * Two deliberate design points:
  *
- *  1. **Falls back rather than throws.** SecureStore has no web
- *     implementation and can be unavailable in odd runtimes. Whenever it
- *     isn't usable we transparently use AsyncStorage, so the app degrades to
- *     exactly its old behaviour instead of failing to sign in. `isSecure()`
- *     reports which backend is live.
+ *  1. **Falls back rather than throws.** SecureStore can be unavailable in
+ *     odd runtimes. When a read or write fails we transparently use
+ *     AsyncStorage, so the app degrades to exactly its old behaviour instead
+ *     of failing to sign in.
  *
  *  2. **Migrates on read.** Anyone upgrading already has tokens in
  *     AsyncStorage. The first read of a key finds the legacy value, copies it
@@ -27,10 +25,8 @@ import { Platform } from 'react-native';
  * SecureStore keys must match [A-Za-z0-9._-]; all of ours already do.
  */
 
-const secureStoreAvailable = Platform.OS !== 'web';
-
-/** True when values are actually going to the Keychain/Keystore. */
-export const isSecure = (): boolean => secureStoreAvailable;
+/** True when values go to the Keychain/Keystore (always, on Android and iOS). */
+export const isSecure = (): boolean => true;
 
 /** Keys held in secure storage. Everything else stays in AsyncStorage. */
 export const SECURE_KEYS = [
@@ -49,11 +45,6 @@ const secureKeySet = new Set<string>(SECURE_KEYS);
 export const isSecureKey = (key: string): boolean => secureKeySet.has(key);
 
 export const secureSetItem = async (key: string, value: string): Promise<void> => {
-  if (!secureStoreAvailable) {
-    await AsyncStorage.setItem(key, value);
-    return;
-  }
-
   try {
     await SecureStore.setItemAsync(key, value);
     // Drop any pre-migration plaintext copy so it can't be read later.
@@ -65,10 +56,6 @@ export const secureSetItem = async (key: string, value: string): Promise<void> =
 };
 
 export const secureGetItem = async (key: string): Promise<string | null> => {
-  if (!secureStoreAvailable) {
-    return AsyncStorage.getItem(key);
-  }
-
   try {
     const value = await SecureStore.getItemAsync(key);
     if (value !== null) return value;
@@ -90,11 +77,6 @@ export const secureGetItem = async (key: string): Promise<string | null> => {
 };
 
 export const secureRemoveItem = async (key: string): Promise<void> => {
-  if (!secureStoreAvailable) {
-    await AsyncStorage.removeItem(key);
-    return;
-  }
-
   try {
     await SecureStore.deleteItemAsync(key);
   } catch (error) {

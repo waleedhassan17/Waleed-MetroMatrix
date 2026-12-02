@@ -41,7 +41,6 @@ import {
   setSingleCategory,
   ServiceCategory,
 } from './homeSlice';
-import { selectFilters, setFilters } from '../../service-providers/providersSlice';
 import DescribeProblemCard from '../../../../../components/homeservice/DescribeProblemCard';
 import RecommendedProviders from '../../../../../components/homeservice/RecommendedProviders';
 import type { TradeKey } from '../../../../../components/homeservice/providerMeta';
@@ -201,22 +200,14 @@ export default function HomeScreen() {
     (id: string) => {
       dispatch(setSingleCategory(id));
       navigation.navigate('ProvidersScreen', {
-        serviceType: id as 'electricians' | 'plumbers' | 'ac-repairers',
+        serviceType: id as TradeKey,
       });
     },
     [dispatch, navigation]
   );
 
-  // "Describe the problem" → the trade it needs; an urgent description opens
-  // the list already filtered to providers available right now.
-  const providerFilters = useSelector(selectFilters);
-  const openCategory = useCallback(
-    (id: TradeKey, { availableNow }: { availableNow: boolean }) => {
-      if (availableNow) dispatch(setFilters({ ...providerFilters, available: true }));
-      handleCardPress(id);
-    },
-    [dispatch, providerFilters, handleCardPress]
-  );
+  // "Describe the problem" → the trade it needs, ranked like any other list.
+  const openCategory = useCallback((id: TradeKey) => handleCardPress(id), [handleCardPress]);
   const openProvider = useCallback(
     (providerId: string, category?: TradeKey) => navigation.navigate('ProviderProfile', { id: providerId, category }),
     [navigation]

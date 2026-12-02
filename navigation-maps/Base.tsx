@@ -71,8 +71,6 @@ import TopUpWebViewScreen from "../screens/user/wallet/TopUpWebViewScreen";
 import JobDetailScreen from "../screens/providers/homeservice/jobdetail-screen/jobDetail";
 import NavigationMapScreen from "../screens/providers/homeservice/map-screen/map";
 import JobInProgressScreen from "../screens/providers/homeservice/job-InProgress/jobInProgress";
-import ShowIdScreen from "../screens/providers/homeservice/show-id/ShowIdScreen";
-import VerifyProviderScreen from "../screens/user/homeservice/verify-provider/VerifyProviderScreen";
 import AwaitingApprovalScreen from "../screens/providers/homeservice/awaiting-screen/awaitingScreen";
 import ProviderPaymentRequestScreen from "../screens/providers/homeservice/payment-screen/paymentScreen";
 import JobCompletionScreen from "../screens/providers/homeservice/job-completion/jobCompletion";
@@ -126,6 +124,7 @@ import AdminHSServiceCategoriesScreen from "../screens/admin/homeservice/AdminSe
 import AdminHSAnalyticsScreen from "../screens/admin/homeservice/AdminHomeServiceAnalytics/AdminHomeServiceAnalyticsScreen";
 import AdminHSSettingsScreen from "../screens/admin/homeservice/AdminHomeServiceSettings/AdminHomeServiceSettingsScreen";
 import PlatformAnalyticsScreen from "../screens/admin/analytics/PlatformAnalyticsScreen";
+import type { ServiceCategory } from '../constants/HomeServiceTheme';
 
 // Route names enum for type safety
 export const BaseRouteNames = {
@@ -207,8 +206,6 @@ export const BaseRouteNames = {
   NavigationMap: "NavigationMap",
   JobInProgress: "JobInProgress",
   // Doorstep identity check: provider shows (QR / code / NFC badge), customer verifies.
-  ShowProviderId: "ShowProviderId",
-  VerifyProvider: "VerifyProvider",
   AwaitingApproval: "AwaitingApproval",
   PaymentRequest: "PaymentRequest",
   JobCompletion: "JobCompletion",
@@ -292,19 +289,19 @@ export type RootStackParamList = {
   
   // User Service Screens
   HomeServiceLayout: undefined;
-  ProvidersScreen: { serviceType?: 'electricians' | 'plumbers' | 'ac-repairers'; selectedServices?: string[] };
-  ProviderProfile: { id: string; category?: 'electricians' | 'plumbers' | 'ac-repairers' };
-  BookingScreen: { providerId: string; category?: 'electricians' | 'plumbers' | 'ac-repairers' };
+  ProvidersScreen: { serviceType?: ServiceCategory; selectedServices?: string[] };
+  ProviderProfile: { id: string; category?: ServiceCategory };
+  BookingScreen: { providerId: string; category?: ServiceCategory };
   // bookingId is the real id returned by POST /bookings. It is optional only
   // so legacy call sites still typecheck; every live path passes it.
   BookConfirmation: {
-    category?: 'electricians' | 'plumbers' | 'ac-repairers';
+    category?: ServiceCategory;
     bookingId?: string;
   };
-  liveTracking: { bookingId?: string; category?: 'electricians' | 'plumbers' | 'ac-repairers' };
-  serviceStatus: { bookingId?: string; category?: 'electricians' | 'plumbers' | 'ac-repairers' };
-  PaymentScreen: { bookingId?: string; category?: 'electricians' | 'plumbers' | 'ac-repairers'; paymentData?: any };
-  ReviewRating: { bookingId?: string; category?: 'electricians' | 'plumbers' | 'ac-repairers'; serviceData?: any };
+  liveTracking: { bookingId?: string; category?: ServiceCategory };
+  serviceStatus: { bookingId?: string; category?: ServiceCategory };
+  PaymentScreen: { bookingId?: string; category?: ServiceCategory; paymentData?: any };
+  ReviewRating: { bookingId?: string; category?: ServiceCategory; serviceData?: any };
   // bookingId is what makes chat/calling real — it identifies the room the
   // realtime service authorizes against. Without one there is no conversation
   // to join, only a pre-booking browse.
@@ -368,8 +365,6 @@ export type RootStackParamList = {
   JobDetail: { job?: any };
   NavigationMap: undefined;
   JobInProgress: undefined;
-  ShowProviderId: { jobId: string; customerName?: string };
-  VerifyProvider: { bookingId?: string; providerName?: string };
   AwaitingApproval: undefined;
   PaymentRequest: undefined;
   JobCompletion: undefined;
@@ -809,22 +804,6 @@ export const BaseRoutes: IRoute[] = [
     }
   },
   {
-    component: ShowIdScreen,
-    title: BaseRouteNames.ShowProviderId,
-    options: {
-      headerShown: false,
-      animation: 'slide_from_right',
-    }
-  },
-  {
-    component: VerifyProviderScreen,
-    title: BaseRouteNames.VerifyProvider,
-    options: {
-      headerShown: false,
-      animation: 'slide_from_right',
-    }
-  },
-  {
     component: AwaitingApprovalScreen,
     title: BaseRouteNames.AwaitingApproval,
     options: {
@@ -1213,8 +1192,6 @@ export const RouteModules: Partial<Record<BaseRouteName, 'brand' | 'healthcare' 
   [BaseRouteNames.JobDetail]: 'homeservice',
   [BaseRouteNames.NavigationMap]: 'homeservice',
   [BaseRouteNames.JobInProgress]: 'homeservice',
-  [BaseRouteNames.ShowProviderId]: 'homeservice',
-  [BaseRouteNames.VerifyProvider]: 'homeservice',
   [BaseRouteNames.AwaitingApproval]: 'homeservice',
   [BaseRouteNames.PaymentRequest]: 'homeservice',
   [BaseRouteNames.JobCompletion]: 'homeservice',

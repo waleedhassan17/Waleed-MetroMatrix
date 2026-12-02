@@ -3,6 +3,7 @@
 // ============================================
 
 import { Coordinates } from './provider';
+import type { ServiceCategory } from '../../constants/HomeServiceTheme';
 
 export interface TrackingProvider {
   id: string;
@@ -17,7 +18,7 @@ export interface TrackingProvider {
   verified: boolean;
   /** Undefined when the server could not resolve the provider's trade.
    *  Never guess a value here — see toServiceCategory(). */
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 }
 
 export interface TrackingStatus {

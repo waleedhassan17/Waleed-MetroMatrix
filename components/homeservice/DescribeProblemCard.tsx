@@ -1,8 +1,8 @@
 // ============================================================================
 // "Describe the problem" — the customer says what is wrong, not which trade
-// fixes it: "AC dripping water, need someone today" → AC technicians,
-// available now (backend: GET /api/search/services — keyword rules first,
-// Gemini only for descriptions the rules cannot place).
+// fixes it: "AC dripping water" → AC technicians, "ghar ki safai" → cleaners
+// (backend: GET /api/search/services — keyword rules first, Gemini only for
+// descriptions the rules cannot place).
 // ============================================================================
 
 import { Ionicons } from '@expo/vector-icons';
@@ -19,7 +19,7 @@ import { track } from '../../services/analytics/track';
 import { providerMetaLine, TRADE_PLURAL, type TradeKey } from './providerMeta';
 
 interface Props {
-  onOpenCategory: (category: TradeKey, opts: { availableNow: boolean }) => void;
+  onOpenCategory: (category: TradeKey) => void;
   onOpenProvider: (providerId: string, category: TradeKey) => void;
 }
 
@@ -84,11 +84,7 @@ export default function DescribeProblemCard({ onOpenCategory, onOpenProvider }: 
         <View style={styles.result} testID="describe-result">
           <Text style={styles.resultTitle}>
             Looks like you need {article(interp.label)} {interp.label.toLowerCase()}
-            {interp.availableNow ? ', today' : ''}
           </Text>
-          {result?.noneAvailableNow && (
-            <Text style={styles.caption}>Nobody is available this minute — these can come a little later.</Text>
-          )}
           {providers.map((p) => (
             <Pressable
               key={p.id}
@@ -113,11 +109,7 @@ export default function DescribeProblemCard({ onOpenCategory, onOpenProvider }: 
             label={`See all ${TRADE_PLURAL[interp.category]}`}
             variant="secondary"
             size="sm"
-            onPress={() =>
-              onOpenCategory(interp.category as TradeKey, {
-                availableNow: interp.availableNow && !result?.noneAvailableNow,
-              })
-            }
+            onPress={() => onOpenCategory(interp.category as TradeKey)}
             style={styles.more}
           />
         </View>
@@ -129,7 +121,7 @@ export default function DescribeProblemCard({ onOpenCategory, onOpenProvider }: 
               <Chip
                 key={c.category}
                 label={c.label}
-                onPress={() => onOpenCategory(c.category, { availableNow: interp.availableNow })}
+                onPress={() => onOpenCategory(c.category)}
               />
             ))}
           </View>

@@ -9,7 +9,6 @@ import {
   ApiResponse,
 } from '../../models/serviceProviders';
 import { apiRequest } from './config';
-import { rememberSearch } from '../../services/analytics/rankingContext';
 
 export type OriginSource = 'address' | 'device';
 export type SearchOrigin = { lat: number; lng: number; source: OriginSource; label?: string };
@@ -106,8 +105,6 @@ export type ProviderSort = 'best' | 'nearest' | 'rating' | 'reviews' | 'price_lo
 export interface ProviderSearchFilters {
   minRating?: number;
   maxPrice?: number;
-  /** Available now: online, recently seen, inside working hours. */
-  available?: boolean;
   /** A promise: only providers known to be within this many km. */
   maxDistanceKm?: number;
 }
@@ -126,7 +123,7 @@ export async function fetchProviders(params: {
   sort?: ProviderSort;
   filters?: ProviderSearchFilters;
 }): Promise<
-  ApiResponse<{ providers: Provider[]; pagination: Pagination; searchArea?: ProviderSearchArea; searchId?: string; rankingSource?: string }> & {
+  ApiResponse<{ providers: Provider[]; pagination: Pagination; searchArea?: ProviderSearchArea }> & {
     origin?: Origin;
   }
 > {
@@ -140,23 +137,13 @@ export async function fetchProviders(params: {
     ...(params.sort && { sortBy: params.sort }),
     ...(f.minRating ? { minRating: String(f.minRating) } : {}),
     ...(f.maxPrice ? { maxPrice: String(f.maxPrice) } : {}),
-    ...(f.available ? { available: 'true' } : {}),
     ...(f.maxDistanceKm ? { maxDistanceKm: String(f.maxDistanceKm) } : {}),
     ...(origin && { lat: String(origin.lat), lng: String(origin.lng) }),
   });
 
-  const response = await apiRequest<{ providers: Provider[]; pagination: Pagination; searchArea?: ProviderSearchArea; searchId?: string; rankingSource?: string }>(
+  const response = await apiRequest<{ providers: Provider[]; pagination: Pagination; searchArea?: ProviderSearchArea }>(
     `/providers?${queryParams}`
   );
-  if (response.success && response.data) {
-    const page = Number(params.page || 1);
-    const limit = Number(params.limit || 15);
-    rememberSearch(
-      response.data.searchId,
-      (response.data.providers || []).map((p: any) => String(p.id || p._id)),
-      (page - 1) * limit
-    );
-  }
   return { ...response, origin };
 }
 

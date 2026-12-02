@@ -102,7 +102,6 @@ export function useRoomSocket(
   const [videoCall, setVideoCall] = useState<RoomVideoCallUpdate | null>(null);
   /** Home services: the provider is about this many minutes away (server-detected, once per trip). */
   const [nearby, setNearby] = useState<{ etaMinutes: number; distanceMeters: number | null } | null>(null);
-  const [identityVerified, setIdentityVerified] = useState<{ method: string; verifiedAt: string } | null>(null);
   const [typing, setTyping] = useState(false);
   const [connected, setConnected] = useState(false);
   // Bumped when the app returns to the foreground and re-joins the room. The
@@ -214,11 +213,6 @@ export function useRoomSocket(
 
       // Home services: the customer checked the provider's ID at the door
       // (QR / 6-digit code / NFC badge) — both parties' screens show it.
-      const onIdentityVerified = (p: { roomId?: string; bookingId?: string; method?: string; verifiedAt?: string }) => {
-        if (!mounted || (p.roomId || p.bookingId) !== roomId) return;
-        setIdentityVerified({ method: p.method || 'code', verifiedAt: p.verifiedAt || new Date().toISOString() });
-      };
-
       // The customer actually paid. Distinct from `payment_requested`, which is
       // only the provider ASKING — binding just that one is why the provider's
       // payment screen had no way to hear about the money arriving and fell
@@ -310,7 +304,6 @@ export function useRoomSocket(
       s.on('payment_received', onPaymentReceived);
       s.on('payment_status_changed', onPaymentStatus);
       s.on('provider_nearby', onProviderNearby);
-      s.on('identity_verified', onIdentityVerified);
       s.on('video_call_started', onVideoStarted);
       s.on('video_call_ended', onVideoEnded);
       // Presence of the OTHER party. The server sends this directly on join and
@@ -357,7 +350,6 @@ export function useRoomSocket(
         s.off('payment_received', onPaymentReceived);
         s.off('payment_status_changed', onPaymentStatus);
         s.off('provider_nearby', onProviderNearby);
-        s.off('identity_verified', onIdentityVerified);
         s.off('video_call_started', onVideoStarted);
         s.off('video_call_ended', onVideoEnded);
         s.off('presence_update', onPresence);
@@ -546,8 +538,6 @@ export function useRoomSocket(
     videoCall,
     /** Home services: "about N minutes away", once per trip. */
     nearby,
-    /** Home services: the provider's ID was checked at the door (this session). */
-    identityVerified,
     typing,
     /**
      * OUR OWN socket. Answers "are my messages sending?" — NOT whether the

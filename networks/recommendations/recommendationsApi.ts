@@ -11,6 +11,7 @@
 import { apiRequest } from '../serviceProviders/config';
 import type { ApiResponse } from '../../models/serviceProviders';
 import type { Product } from '../../types/shopping';
+import type { ServiceCategory } from '../../constants/HomeServiceTheme';
 
 export interface ProductPick {
   product: Product;
@@ -38,14 +39,12 @@ export interface DoctorPick {
 export interface ServiceSearchResult {
   query: string;
   interpreted: {
-    category: 'electricians' | 'plumbers' | 'ac-repairers' | null;
+    category: ServiceCategory | null;
     label: string | null;
-    availableNow: boolean;
-    candidates: { category: 'electricians' | 'plumbers' | 'ac-repairers'; label: string }[];
+    candidates: { category: ServiceCategory; label: string }[];
     source: 'rules' | 'llm';
   };
   providers: any[];
-  noneAvailableNow: boolean;
 }
 
 const qs = (params: Record<string, string | number | undefined | null>) => {

@@ -4,6 +4,8 @@ import {
   createBooking,
   cancelBooking as cancelBookingApi,
 } from '../../../../networks/serviceProviders/bookingNetwork';
+import { toServiceCategory } from '../../../../serializers/serviceProviders/commonSerializer';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 // Define local state type for selectors to avoid circular dependency
 type BookConfirmationRootState = { bookConfirmation: BookConfirmationState };
@@ -43,7 +45,7 @@ export interface ProviderInfo {
   isOnline: boolean;
   responseTime: string;
   basePrice: number;
-  category: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 }
 
 export interface BookingDetails {
@@ -146,7 +148,7 @@ const toProviderInfo = (raw: any): ProviderInfo | null => {
     isOnline: !!raw.isOnline,
     responseTime: raw.responseTime || '',
     basePrice: raw.basePrice || 0,
-    category: raw.category || 'ac-repairers',
+    category: toServiceCategory(raw.category),
   };
 };
 

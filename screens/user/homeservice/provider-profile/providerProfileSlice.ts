@@ -9,6 +9,7 @@ export type { ProviderDetails as Provider } from '../../../../models/serviceProv
 // Re-export types used by UI components
 export type { Review, GalleryItem } from '../../../../models/serviceProviders';
 export type { ProviderService as Service } from '../../../../models/serviceProviders';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 export interface ProviderProfileState {
   provider: ProviderDetails | null;
@@ -38,7 +39,7 @@ const providerProfileSlice = createAppSlice({
       // screen used to default a missing category to 'plumbers', which painted
       // an electrician in a plumber's colour.
       async (
-        { providerId }: { providerId: string; category?: 'electricians' | 'plumbers' | 'ac-repairers' },
+        { providerId }: { providerId: string; category?: ServiceCategory },
         { rejectWithValue }
       ) => {
         const response = await fetchProviderDetails(providerId);

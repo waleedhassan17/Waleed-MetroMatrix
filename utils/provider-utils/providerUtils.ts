@@ -3,7 +3,8 @@ import { saveData, getData, removeData, saveMultipleData, KeyForStorage } from '
 // ==================== Provider Selection Storage ====================
 
 export type ProviderMainType = 'doctor' | 'home_service' | 'vendor';
-export type HomeServiceSubType = 'electrician' | 'plumber' | 'ac_repairer';
+import type { HomeServiceSubType } from '../../models/provider';
+export type { HomeServiceSubType };
 
 export interface ProviderSelection {
   providerType: ProviderMainType | null;
@@ -334,7 +335,7 @@ export const convertSignUpToSignIn = async (): Promise<boolean> => {
 export interface PersonalInfoData {
   // Provider Type - CRITICAL FIX
   providerType: 'doctor' | 'home_service' | 'vendor';
-  providerSubType?: 'electrician' | 'plumber' | 'ac_repairer';
+  providerSubType?: HomeServiceSubType;
   
   // Step 1: Personal Information
   fullName: string;

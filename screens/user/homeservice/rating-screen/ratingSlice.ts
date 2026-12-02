@@ -9,7 +9,9 @@ import {
 } from '../../../../serializers/serviceProviders/reviewSerializer';
 
 // Types
-export type ServiceCategory = 'electricians' | 'plumbers' | 'ac-repairers';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
+import { toServiceCategory } from '../../../../serializers/serviceProviders/commonSerializer';
+export type { ServiceCategory };
 export type SubmissionStatus = 'idle' | 'submitting' | 'submitted' | 'failed';
 
 export interface ServiceProviderReview {
@@ -18,7 +20,7 @@ export interface ServiceProviderReview {
   image: string;
   phone: string;
   service: string;
-  category: ServiceCategory;
+  category?: ServiceCategory;
   verified: boolean;
 }
 
@@ -115,7 +117,7 @@ const mapApiReviewToLocal = (apiData: ReturnType<typeof reviewDataSerializer>) =
     image: apiData.provider.image,
     phone: '',
     service: apiData.serviceDetails.type,
-    category: apiData.provider.category as ServiceCategory,
+    category: toServiceCategory(apiData.provider.category),
     verified: true,
   };
 
@@ -141,7 +143,7 @@ const reviewRatingSlice = createAppSlice({
     // Async Thunks
     initializeReview: create.asyncThunk(
       async (
-        params: { bookingId: string; category: ServiceCategory },
+        params: { bookingId: string; category?: ServiceCategory },
         { rejectWithValue }
       ) => {
         const response = await fetchReviewData(params.bookingId);

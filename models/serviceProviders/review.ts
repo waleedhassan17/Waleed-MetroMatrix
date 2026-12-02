@@ -1,3 +1,4 @@
+import type { ServiceCategory } from '../../constants/HomeServiceTheme';
 // ============================================
 // REVIEW MODELS
 // ============================================
@@ -14,7 +15,7 @@ export interface ReviewProvider {
   image: string;
   /** Undefined when the server could not resolve the provider's trade.
    *  Never guess a value here — see toServiceCategory(). */
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 }
 
 export interface ReviewServiceDetails {

@@ -41,7 +41,8 @@ export const normalizePaymentMethod = (
  * changed hands.
  */
 export type PaymentStatusType = 'idle' | 'processing' | 'awaiting_cash' | 'completed' | 'failed';
-export type ServiceCategory = 'electricians' | 'plumbers' | 'ac-repairers';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
+export type { ServiceCategory };
 
 export interface PaymentRecipient {
   id: string;
@@ -49,7 +50,7 @@ export interface PaymentRecipient {
   phone: string;
   image: string;
   service: string;
-  category: ServiceCategory;
+  category?: ServiceCategory;
 }
 
 export interface PaymentDetails {
@@ -142,14 +143,15 @@ const initialState: PaymentState = {
 };
 
 // Helper to map API payment data to local format
-const mapApiPaymentToLocal = (apiData: ReturnType<typeof paymentDataSerializer>) => {
+const mapApiPaymentToLocal = (apiData: ReturnType<typeof paymentDataSerializer>, category?: ServiceCategory) => {
   const recipient: PaymentRecipient = {
     id: apiData.recipient.id,
     name: apiData.recipient.name,
     phone: '',
     image: apiData.recipient.image,
     service: apiData.details.service,
-    category: 'electricians' as ServiceCategory,
+    // Was hard-coded to 'electricians'. The caller knows the trade, or nobody does.
+    category,
   };
 
   const paymentDetails: PaymentDetails = {
@@ -181,13 +183,13 @@ const paymentSlice = createAppSlice({
       // The amount is the server's bill, always. A route param used to
       // override it, so a screen opened from a stale booking card showed — and
       // tried to charge — whatever figure that card had.
-      async (params: { bookingId: string; category: ServiceCategory }, { rejectWithValue }) => {
+      async (params: { bookingId: string; category?: ServiceCategory }, { rejectWithValue }) => {
         const response = await fetchPaymentData(params.bookingId);
         if (!response.success || !response.data) {
           return rejectWithValue(response.message || 'Failed to initialize payment');
         }
         const serialized = paymentDataSerializer(response.data);
-        const mapped = mapApiPaymentToLocal(serialized);
+        const mapped = mapApiPaymentToLocal(serialized, params.category);
         const raw = response.data as any;
         return {
           ...mapped,

@@ -43,7 +43,8 @@ export const HS = {
 // a tinted icon. It never gets a full-bleed gradient, a coloured header or a
 // coloured card ground.
 
-export type ServiceCategory = 'electricians' | 'plumbers' | 'ac-repairers';
+/** THE list of trades. Every other file imports this; none writes the union out. */
+export type ServiceCategory = 'electricians' | 'plumbers' | 'ac-repairers' | 'cleaners';
 
 export interface CategoryAccent {
   /** Singular, how a person says it. Used in card titles. */
@@ -123,6 +124,18 @@ const CATEGORIES: Record<ServiceCategory, CategoryAccent> = {
     // put the people too far away to read at 140pt tall; the unit itself is
     // what says "air conditioning" at card size.
     photo: photo('photo-1757219525975-03b5984bc6e8'),
+  },
+  cleaners: {
+    label: 'Cleaner',
+    labelPlural: 'cleaners',
+    // Olive green: reads as text on white, and stays clear of both the brand
+    // emerald (HS.accent) and the AC cyan.
+    tint: '#4D7C0F',
+    tintSoft: '#F7FEE7',
+    icon: 'sparkles-outline',
+    summary: 'Home, kitchen and sofa cleaning',
+    // A woman mopping a bright living-room floor (Unsplash licence).
+    photo: photo('photo-1758273238415-01ec03d9ef27'),
   },
 };
 

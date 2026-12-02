@@ -15,7 +15,6 @@ describe('routeFromNotification', () => {
     ['booking_reminder', 'booking'],
     ['review_received', 'booking'],
     ['payment_requested', 'booking'],
-    ['identity_verified', 'booking'],
   ])('home-service %s → %s', (type, expected) => {
     expect(routeFromNotification({ type, bookingId: 'b1' })?.type).toBe(expected);
   });

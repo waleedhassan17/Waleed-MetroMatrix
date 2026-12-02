@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { emitSessionEnded, onSessionEnded, type SessionEndReason } from '../../networks/network/authEvents';
+import { onSessionEnded, type SessionEndReason } from '../../networks/network/authEvents';
 import { navigationRef } from '../../navigation-maps/navigationRef';
 import { performLogout } from '../../services/auth/logout';
-import { KeyForStorage } from '../../utils/storage_utils/storageUtils';
 
 /**
  * Ends a user or provider session the app can no longer use.
@@ -32,8 +31,6 @@ export function useAccountSessionWatcher(): { onNavigationReady: () => void } {
   // Several in-flight requests fail together when a session dies; sign out
   // and tell the user once. Re-armed by the next sign-in.
   const ended = useRef(false);
-  const signedInRef = useRef(signedIn);
-  signedInRef.current = signedIn;
   useEffect(() => {
     if (signedIn) ended.current = false;
   }, [signedIn]);
@@ -77,18 +74,6 @@ export function useAccountSessionWatcher(): { onNavigationReady: () => void } {
       }),
     [dispatch, flush]
   );
-
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
-    const onStorage = (event: StorageEvent) => {
-      // key null: the other tab cleared all of storage.
-      if (event.key !== null && event.key !== KeyForStorage.accessToken) return;
-      if (!signedInRef.current || window.localStorage.getItem(KeyForStorage.accessToken)) return;
-      emitSessionEnded('account', 'signed_out');
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
 
   return { onNavigationReady: flush };
 }

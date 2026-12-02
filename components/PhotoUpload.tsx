@@ -47,29 +47,24 @@ const Step3PhotoUpload = () => {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const requestPermissions = async () => {
-    if (Platform.OS !== 'web') {
-      try {
-        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (status !== 'granted') {
-          Alert.alert(
-            'Permission Required',
-            'Please grant camera roll permissions to upload a photo.'
-          );
-          return false;
-        }
-      } catch (error) {
-        console.error('Permission request error:', error);
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Permission Required',
+          'Please grant camera roll permissions to upload a photo.'
+        );
         return false;
       }
+    } catch (error) {
+      console.error('Permission request error:', error);
+      return false;
     }
     return true;
   };
 
   const getFileInfo = async (uri: string) => {
     try {
-      if (Platform.OS === 'web') {
-        return null;
-      }
       const fileInfo = await FileSystem.getInfoAsync(uri);
       return fileInfo;
     } catch (error) {
@@ -107,12 +102,10 @@ const Step3PhotoUpload = () => {
         return asset.fileSize;
       }
 
-      if (Platform.OS !== 'web') {
-        const fileInfo = await getFileInfo(fileUri);
-        if (fileInfo && 'size' in fileInfo && fileInfo.size) {
-          console.log('File size from FileSystem:', fileInfo.size);
-          return fileInfo.size;
-        }
+      const fileInfo = await getFileInfo(fileUri);
+      if (fileInfo && 'size' in fileInfo && fileInfo.size) {
+        console.log('File size from FileSystem:', fileInfo.size);
+        return fileInfo.size;
       }
 
       const width = asset.width || 1024;

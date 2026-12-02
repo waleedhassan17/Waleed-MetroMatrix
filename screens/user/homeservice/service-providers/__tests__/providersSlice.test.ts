@@ -41,13 +41,13 @@ describe('providers slice (server-ranked discovery)', () => {
     mockFetchProviders.mockResolvedValue(page([['a', 4]], 1, false));
     const store = makeStore();
     store.dispatch(setSelectedSort('nearest'));
-    store.dispatch(setFilters({ minRating: 4, available: true, maxDistanceKm: 5 }));
+    store.dispatch(setFilters({ minRating: 4, maxPrice: 2000, maxDistanceKm: 5 }));
     await store.dispatch(fetchProvidersByCategory({ category: 'electricians' }) as any);
     expect(mockFetchProviders).toHaveBeenCalledWith(
       expect.objectContaining({
         category: 'electricians',
         sort: 'nearest',
-        filters: { minRating: 4, available: true, maxDistanceKm: 5 },
+        filters: { minRating: 4, maxPrice: 2000, maxDistanceKm: 5 },
         page: 1,
       })
     );

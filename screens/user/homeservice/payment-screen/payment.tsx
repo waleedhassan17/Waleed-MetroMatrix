@@ -81,10 +81,11 @@ export default function PaymentScreen() {
   const dispatch = useDispatch<AppDispatch>();
   const bottomPad = useBottomBarPadding(GUTTER);
 
-  const { bookingId, category = 'ac-repairers' } = route.params || {};
-  const accent = categoryAccent(category, mode);
-
+  const { bookingId, category: routeCategory } = route.params || {};
   const recipient = useSelector((state: RootState) => state.payment?.recipient);
+  // The trade the caller named, else the provider's — never a guess.
+  const category = routeCategory ?? recipient?.category;
+  const accent = categoryAccent(category, mode);
   const paymentDetails = useSelector((state: RootState) => state.payment?.paymentDetails);
   const selectedMethod = useSelector((state: RootState) => state.payment?.selectedMethod);
   const paidWith = useSelector((state: RootState) => state.payment?.transaction.method);
@@ -112,8 +113,8 @@ export default function PaymentScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (bookingId) dispatch(initializePayment({ bookingId, category }));
-    }, [bookingId, category, dispatch])
+      if (bookingId) dispatch(initializePayment({ bookingId, category: routeCategory }));
+    }, [bookingId, routeCategory, dispatch])
   );
 
   // Cash: the provider confirms receipt on their phone, and this screen hears

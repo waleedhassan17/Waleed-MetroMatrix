@@ -25,7 +25,10 @@ const meta = {
       { value: 'rejected', label: 'Rejected', tone: 'danger' },
       { value: 'suspended', label: 'Suspended', tone: 'danger' },
     ],
-    providerSubTypes: [{ value: 'electrician', label: 'Electrician', tone: 'neutral' }],
+    providerSubTypes: [
+      { value: 'electrician', label: 'Electrician', tone: 'neutral' },
+      { value: 'cleaner', label: 'Cleaner', tone: 'neutral' },
+    ],
     bookingStatuses: [
       { value: 'COMPLETED', label: 'Completed', tone: 'success' },
       { value: 'PENDING', label: 'Pending', tone: 'warning' },
@@ -108,11 +111,12 @@ describe('providers', () => {
       items: [
         { key: 'electrician', label: 'electrician', count: 4 },
         { key: 'ac_repairer', label: 'ac_repairer', count: 2 },
+        { key: 'cleaner', label: 'cleaner', count: 2 },
         { key: null, label: null, count: 1 },
       ],
       other: 0,
     });
-    expect(trades.map((i) => i.label)).toEqual(['Electrician', 'Ac repairer', 'Not set']);
+    expect(trades.map((i) => i.label)).toEqual(['Electrician', 'Ac repairer', 'Cleaner', 'Not set']);
 
     const categories = breakdownItems(meta, { field: 'category', items: [{ key: 'fashion', label: 'fashion', count: 2 }], other: 3 });
     expect(categories).toEqual([

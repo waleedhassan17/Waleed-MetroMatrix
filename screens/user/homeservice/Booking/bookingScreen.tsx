@@ -62,10 +62,11 @@ import {
   submitBooking,
   TimeSlot,
 } from './bookingScreenSlice';
+import type { ServiceCategory } from '../../../../constants/HomeServiceTheme';
 
 type RouteParams = {
   providerId: string;
-  category?: 'electricians' | 'plumbers' | 'ac-repairers';
+  category?: ServiceCategory;
 };
 
 const PERIODS: { key: TimeSlot['period']; label: string }[] = [
@@ -87,10 +88,13 @@ export default function BookingScreen() {
   const dispatch = useDispatch<AppDispatch>();
   const bottomPad = useBottomBarPadding(GUTTER);
 
-  const { providerId, category = 'ac-repairers' } = route.params || {};
+  const { providerId, category: routeCategory } = route.params || {};
+  const provider = useSelector((state: RootState) => state.booking?.provider);
+  // The trade the caller named, else the provider's own. Never a guess: an
+  // unknown one renders the neutral accent.
+  const category = routeCategory ?? provider?.category;
   const accent = categoryAccent(category, mode);
 
-  const provider = useSelector((state: RootState) => state.booking?.provider);
   const savedAddresses = useSelector((state: RootState) => state.booking?.savedAddresses) || [];
   const timeSlots = useSelector((state: RootState) => state.booking?.timeSlots) || [];
   const selectedDate = useSelector((state: RootState) => state.booking?.selectedDate) || '';
@@ -110,10 +114,6 @@ export default function BookingScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      const validCategory = ['electricians', 'plumbers', 'ac-repairers'].includes(category)
-        ? category
-        : 'ac-repairers';
-
       // A missing providerId is a caller bug, and 'default' only ever produced
       // GET /bookings/init/default → 404.
       if (!providerId) {
@@ -131,7 +131,7 @@ export default function BookingScreen() {
       dispatch(
         fetchBookingData({
           providerId,
-          category: validCategory as 'electricians' | 'plumbers' | 'ac-repairers',
+          category,
           date: selectedDate || undefined,
         })
       );

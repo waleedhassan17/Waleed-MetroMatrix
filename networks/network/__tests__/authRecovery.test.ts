@@ -19,6 +19,10 @@ describe('audienceForUrl', () => {
     ['shopping/admin/brands', 'admin'],
     ['providers/me', 'provider'],
     ['provider/approval-status', 'provider'],
+    // Provider onboarding under /admin takes the provider's token, not an admin's.
+    ['admin/provider-submissions', 'provider'],
+    ['/api/admin/provider-submissions/check-status', 'provider'],
+    ['admin/provider-submissionsX', 'admin'],
     ['users/profile', 'user'],
     ['users', 'user'],
     ['wallet/balance', null],

@@ -74,9 +74,6 @@
         "android.permission.DISABLE_KEYGUARD"
       ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
     "scheme": "metromatrix",
     "plugins": [
       [
