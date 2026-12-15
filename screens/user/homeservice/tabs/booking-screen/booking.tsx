@@ -405,7 +405,7 @@ export default function BookingsScreen() {
     <EmptyState
       icon="calendar-outline"
       title="No bookings yet"
-      message="Book an electrician, plumber or AC technician and it will show up here."
+      message="Book an electrician, plumber, AC technician or cleaner and it will show up here."
       actionLabel="Browse services"
       onAction={goToServices}
     />
